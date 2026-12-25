@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Heptapod logogram writer</title>
+<meta name="claude:search" content="A fan-made text to heptapod translator inspired by the film Arrival. Type a sentence and it is written as a circular black ink logogram in a bright misty sky above a lone figure on dark water, under a quote from the film. Tap a word to see its part of the ring, replay the writing, save the symbol as a PNG, or add a symbol image to read its hidden message. Also known as an alien language generator or Heptapod B converter.">
+<meta name="description" content="Type a sentence and watch it become an alien ink logogram inspired by the film Arrival. Save it, share it, and let friends read the hidden message.">
+<meta property="og:title" content="Heptapod logogram writer">
+<meta property="og:description" content="Turn your words into an ink logogram inspired by the film Arrival.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light;--paper:#faf9f5;--fog:#e8e7e0;--ink:#0c0e0e;--dim:#3d413e;--line:#6d716b;--suit:#ff6a2b}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font:17px/1.5 Jost,"Century Gothic",Futura,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0 0 auto;height:100vh;height:100lvh;z-index:-1;background:#dfe7e8 url(bg-wide.jpg) 52% min(0px,calc(76vh - 44.4vw))/cover no-repeat}
+/* The top block ends at her feet, so the panel begins on the water. */
+#top{display:flex;flex-direction:column;min-height:min(76vh,max(44.4vw,71vh))}
+#hero{display:flex;flex-direction:column;min-height:100vh}#write{flex:1}
+@media(max-aspect-ratio:3/2){body::before{background-image:url(bg-tall.jpg);background-position:52% 0}#top{min-height:76vh}}
+@media(max-aspect-ratio:3/5){body::before{background-image:url(bg-phone.jpg);background-position:50% 0}}
+h1,h2,p{margin:0}
+h1,h2{font-weight:400;line-height:1.05;text-wrap:balance}
+h1{font-size:22px;font-weight:500}
+figure{margin:18px 0 6px}
+blockquote{margin:0;max-width:38em;font-size:clamp(22px,2.5vw,30px);line-height:1.2;text-wrap:pretty}
+figcaption{margin-top:10px;color:var(--dim)}
+h2{font-size:clamp(28px,3.4vw,40px)}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+header{padding-block:22px 18px}
+#screen{position:relative;flex:1;min-height:300px}
+#ink{position:absolute;left:50%;top:50%;height:100%;max-width:100vw;object-fit:contain;transform:translate(-50%,-50%)}
+#write{padding-block:18px 24px;color:#f2f4f3;background:linear-gradient(#0b101100,#0b1011d0 36px)}
+#write #hint,#write #msg,#write #count{color:#d3dad9}
+label{display:block;margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+textarea{display:block;width:100%;height:62px;resize:vertical;padding:12px 16px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);font:22px/1.35 Jost,"Century Gothic",sans-serif}
+button{min-height:44px;padding:8px 18px;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--ink);font:500 16px/1.2 Jost,"Century Gothic",sans-serif;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #b8360a;outline-offset:2px}
+#save{background:var(--suit);border-color:var(--suit);color:#170b05}
+#count{margin-left:auto;color:var(--dim);font-variant-numeric:tabular-nums}
+.act{margin-top:12px}
+.act label{display:flex;gap:8px;align-items:center;margin:0;min-height:44px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--suit)}
+#words{margin-top:10px}
+#words button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+#hint,#msg{color:var(--dim);margin-top:16px}#msg{margin-top:8px;min-height:1.5em}
+#read{background:var(--suit);padding-block:clamp(32px,5vw,56px)}
+#read .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 40px;align-items:center}
+#read h2{margin-bottom:12px}
+#pick{display:grid;place-items:center;align-content:center;gap:4px;min-height:170px;margin:0;padding:20px;border:2px dashed var(--ink);border-radius:4px;text-align:center;cursor:pointer}
+#pick b{font-weight:500;font-size:20px}
+#read.over #pick,#pick:hover{background:#ff8450}
+#read:focus-within #pick:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+#found{grid-column:1/-1;background:var(--paper);padding:20px;border-radius:4px}
+#said{margin:4px 0 14px;font-size:clamp(24px,3.4vw,38px);line-height:1.2;white-space:pre-wrap;overflow-wrap:anywhere}
+#said.no{font-size:18px;line-height:1.5;margin:0}
+#lines{background:var(--fog);color:var(--ink);padding-block:clamp(32px,5vw,60px)}
+#set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 20px;margin-top:24px}
+#set button{border:0;background:none;padding:0 0 8px;color:var(--ink)}
+#set canvas{display:block;width:100%;aspect-ratio:1}
+#set button:hover span{text-decoration:underline;text-underline-offset:4px}
+#how{background:var(--paper);padding-block:clamp(32px,5vw,60px)}
+#how dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 36px;margin:24px 0 32px}
+dt{font-weight:500;font-size:20px}dd{margin:4px 0 0;color:var(--dim)}
+a{color:var(--ink)}
+#how p{max-width:66ch;color:var(--dim)}
+@media(max-width:640px){#set{grid-template-columns:repeat(2,minmax(0,1fr))}#how dl{grid-template-columns:minmax(0,1fr)}#read .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<div id="hero"><div id="top">
+<header class="in"><h1>Heptapod logogram writer</h1>
+<figure><blockquote>Language is the foundation of civilization. It is the glue that holds a people together. It is the first weapon drawn in a conflict.</blockquote><figcaption>Louise Banks, Arrival (2016)</figcaption></figure></header>
+<div id="screen">
+  <canvas id="ink" width="1200" height="1200" role="img" aria-label="Circular ink logogram"></canvas>
+</div>
+</div>
+<section id="write"><div class="in">
+  <label for="text">Type something to say to them</label>
+  <textarea id="text" maxlength="120" spellcheck="false">What is your purpose on Earth?</textarea>
+  <div class="row act">
+    <button id="save" hidden>Save as PNG</button>
+    <button id="replay">Write it again</button>
+    <button id="clear">Clear</button>
+    <label id="cl" for="clearbg" hidden><input type="checkbox" id="clearbg">Transparent background</label>
+    <span id="count"></span>
+  </div>
+  <p id="msg" role="status"></p>
+  <p id="hint">Tap a word to find it in the ring</p>
+  <div id="words" class="row"></div>
+</div></section>
+</div>
+<section id="read"><div class="in">
+  <div><h2>Read a logogram</h2><p>Got a symbol from a friend? Add the picture to see what it says. It must be the whole picture saved from this tool, not a screenshot or a cropped copy.</p></div>
+  <label id="pick" for="file"><input type="file" id="file" accept="image/*"><b>Choose an image</b><span>or drop or paste one here</span></label>
+  <div id="found" role="status" hidden><p id="lead">It says</p><p id="said"></p><button id="again">Write this one</button></div>
+</div></section>
+<section id="lines"><div class="in"><h2>Start with a line for the visitors</h2><div id="set"></div></div></section>
+<section id="how"><div class="in"><h2>How the ink carries your words</h2>
+<dl>
+<div><dt>A sentence is one ring</dt><dd>Both ends are written at once and meet on the far side. The small gap is where they began.</dd></div>
+<div><dt>A word is a mass of ink</dt><dd>Words run clockwise from the gap, longer ones wider. Little words such as “is” and “the” leave only a spur.</dd></div>
+<div><dt>Vowels swell</dt><dd>Each vowel thickens the mass where it falls, from slightly for A to heavily for U.</dd></div>
+<div><dt>Consonants splash</dt><dd>Each throws an arm of ink with its own length and lean, some outward and some into the ring.</dd></div>
+<div><dt>Questions break away</dt><dd>A question mark is a drop hanging off the ring by a thread. An exclamation mark bursts outward.</dd></div>
+<div><dt>Same words, same symbol</dt><dd>Capitals and commas are ignored. Any other change to the text changes the ink.</dd></div>
+</dl>
+<p style="margin-bottom:14px">Each saved picture hides your exact sentence in the faint shading of the fog, so anyone with the picture can read it here. Don’t put secrets in one. Images are read in your browser and are not uploaded.</p>
+<p>This is an unofficial fan project. The film never published a full dictionary, so this is an original writing system inspired by Heptapod B, not a translation into the film's own symbols. It has no connection to the makers of Arrival.</p>
+<p style="margin-top:14px">Inspired by the <a href="https://github.com/WolframResearch/Arrival-Movie-Live-Coding">film logograms shared by Wolfram Research</a> and Matheus Cavini’s <a href="https://github.com/MatheusCavini/Heptapod-B_Generator_Text2Logogram">machine-learning logogram generator</a>. The symbols you make here are drawn from scratch.</p>
+</div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),TAU=Math.PI*2;
+const cv=$('ink'),cx=cv.getContext('2d'),ta=$('text');
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const LINES=['Offer weapon','Louise has weapon','There is no time','We help humanity','Language is a gift','Hello, Abbott and Costello!'];
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);return h>>>0};
+const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const parse=s=>s.normalize('NFC').toLowerCase().replace(/['’]/g,'').match(/[\p{L}\p{M}\p{N}]+|[?!]/gu)||[];
+
+// Little words only leave a small spur; every other word gets a full brush mass.
+const SMALL=new Set('a an the is are am was were be been to of in on at and or for with it its this that there as by from has have had do does did will'.split(' '));
+// Smooth random curve through n random knots, looping over 0..1.
+const wave=(r,n)=>{const k=Array.from({length:n},()=>r()*2-1);return t=>{t=(t%1+1)%1*n;const i=Math.floor(t),f=t-i,u=f*f*(3-2*f);return k[i%n]*(1-u)+k[(i+1)%n]*u}};
+// 2D value noise, 0..1.
+const GRID=(()=>{const r=rng(77),g=new Float32Array(65536);for(let i=0;i<65536;i++)g[i]=r();return g})();
+const noise=(x,y)=>{
+  const i=Math.floor(x),j=Math.floor(y);let f=x-i,g=y-j;f=f*f*(3-2*f);g=g*g*(3-2*g);
+  const a=(j&255)<<8,b=((j+1)&255)<<8,c=i&255,d=(i+1)&255,p=GRID[a|c],q=GRID[b|c];
+  return(p+(GRID[a|d]-p)*f)*(1-g)+(q+(GRID[b|d]-q)*f)*g;
+};
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,mod=a=>((a%TAU)+TAU)%TAU;
+
+// Text -> a plan: brush strokes along the ring plus drops [x, y, radius, time, word], in a unit square.
+function build(text){
+  const words=parse(text);if(!words.length)return{words};
+  const rand=rng(hash(words.join(' '))),R=.3,START=rand()*TAU,round=wave(rand,5),strokes=[],drops=[];
+  const rad=a=>R+round((a-START)/TAU)*.006;
+  const when=a=>{const d=mod(a-START);return Math.min(d,TAU-d)/Math.PI*.8};
+  const small=w=>SMALL.has(w),span=w=>small(w)?1.4:w==='?'||w==='!'?3:Math.min(9,[...w].length)+3;
+  const total=words.reduce((s,w)=>s+span(w),0),size=clamp(Math.sqrt(21/total),.46,1.08);
+  const drop=(x,y,r,t,w)=>drops.push([x,y,r,t,w]);
+  const table=(f,n=512)=>Float32Array.from({length:n+1},(_,i)=>f(i/n));
+
+  // One pull of the brush: loaded at the head, running dry toward the tail.
+  function stroke(r,a0,len,way,w,up,dn,dry,lift=()=>0){
+    strokes.push({a0,len,way,w,big:0,up:table(up),dn:table(dn),dry:table(dry),lift:table(lift),s:r()*200});
+  }
+  // A thrown arm of ink. hook bends it round into an S.
+  function arm(r,a,o,dir,len,wid,lean,w,hook=0){
+    const q=rad(a)+o;let x=.5+Math.cos(a)*q,y=.5+Math.sin(a)*q;
+    if(dir>0)len=Math.min(len,Math.max(.012,.484-q));
+    const h=a+(dir<0?Math.PI:0)+lean,n=Math.max(6,Math.round(len/.0018)),kink=wave(r,6),rough=wave(r,9),bend=(r()-.5)*1.1,tip=wid*(.62+r()*.4),t0=when(a);
+    for(let i=0;i<=n;i++){
+      const t=i/n,g=h+bend*t+kink(t*.85)*.45+hook*Math.sin(t*5.2);
+      x+=Math.cos(g)*len/n;y+=Math.sin(g)*len/n;
+      const neck=wid*(.42+1.25*(1-t)**4)*(1+rough(t*.9)*.34),end=tip*Math.exp(-(((t-.95)/(.007/len+.03))**2));
+      drop(x,y,Math.max(.0016,neck,end),t0+.03+t*.15,w);
+    }
+    if(r()<.3){const g=h+bend,d=.012+r()*.016;drop(x+Math.cos(g)*d,y+Math.sin(g)*d,tip*(.3+r()*.4),t0+.19,w)}
+  }
+  function speck(r,a,o,m,w){const q=rad(a)+o;drop(.5+Math.cos(a)*q,.5+Math.sin(a)*q,m,when(a)+.17,w)}
+
+  let at=START;
+  const arcs=words.map((w,wi)=>{
+    const arc=span(w)/total*TAU,a0=at,mid=a0+arc/2;at+=arc;
+    const r=rng(hash(w)),chars=[...w];
+    if(w==='?'){ // a drop that has left the ring, still on its thread
+      const q=rad(mid)+.092*size,h=mid+.95,x=.5+Math.cos(mid)*q,y=.5+Math.sin(mid)*q;
+      for(let i=-14;i<=14;i++){const t=i/14;drop(x+Math.cos(h)*t*.027*size,y+Math.sin(h)*t*.027*size,.017*size*Math.sqrt(1-t*t*.85),when(mid)+.14,wi)}
+      arm(r,mid,.004,1,.08*size,.0068*size,.1,wi);arm(r,mid+.05,.095*size,1,.05*size,.005*size,.8,wi);
+      return[a0,at];
+    }
+    if(w==='!'){
+      stroke(r,mid-.17*size,.34*size,1,wi,t=>.034*size*Math.sin(Math.PI*t)**.6,t=>.02*size*Math.sin(Math.PI*t)**.6,()=>0);
+      for(let i=0;i<8;i++)arm(r,mid+(i-3.5)*.036*size,.012,i%4===3?-1:1,(.055+r()*.08)*size,.0085*size,(i-3.5)*.15,wi);
+      return[a0,at];
+    }
+    if(small(w)){
+      const k=hash(w)%21,l=.12+r()*.08;
+      stroke(r,mid-l/2,l,r()<.5?-1:1,wi,t=>.012*size*Math.sin(Math.PI*t)**.7,t=>.009*size*Math.sin(Math.PI*t)**.7,t=>t*.5);
+      if(strokes.at(-1).way<0)strokes.at(-1).a0=mid+l/2;
+      arm(r,mid,.003,k%3===0?-1:1,(.026+k*.0014)*size,.0062*size,(k%3-1)*.4,wi);
+      return[a0,at];
+    }
+    const way=r()<.5?-1:1,wide=Math.min(arc*.92,(.72+chars.length*.12)*size),len=Math.min(wide*1.75,2.6);
+    const head=mid-way*wide*.52,place=t=>head+way*len*t; // t runs from the loaded head to the dry tail
+    const slot=i=>{const p=(i+.6)/(chars.length+.2);return .05+(way>0?p:1-p)*.5};
+    const bumps=chars.flatMap((c,i)=>{const v='aeiou'.indexOf(c);return v<0?[]:[[slot(i),(.007+v*.0055)*size]]});
+    const o1=wave(r,8),o2=wave(r,24),i1=wave(r,8),i2=wave(r,24),d1=wave(r,9),side=.38+r()*.28,high=(.052+r()*.024)*size;
+    const env=t=>Math.min(1,(t/.075)**.55)*(t<.36?1:1-.76*((t-.36)/.64)**.72);
+    const vow=t=>bumps.reduce((s,[c,m])=>s+m*Math.exp(-(((t-c)/.085)**2)),0);
+    const up=t=>env(t)*(high*side*2*(.62+o1(t*.9)*.3+o2(t*.95)*.11)+vow(t)),dn=t=>env(t)*(high*(1-side)*2*(.62+i1(t*.9)*.3+i2(t*.95)*.11)+vow(t)*.45);
+    stroke(r,head,len,way,wi,up,dn,t=>clamp((t-.44)*1.75+(t>.35?d1(t)*.13:0),0,1));
+    strokes.at(-1).big=size;
+    // Bristles that splay out behind the head.
+    for(let i=0;i<2;i++){const off=(r()-.5)*high*1.5,th=(.006+r()*.008)*size;stroke(r,place(.1),(.3+r()*.3)*size,-way,wi,t=>th*Math.min(1,t*7)*(1-t*.6),t=>th*Math.min(1,t*7)*(1-t*.6),t=>.25+t*.7,()=>off)}
+    // Two lighter passes that overshoot the mass, as a wide brush does.
+    for(const sg of[1,-1]){
+      const off=(.012+r()*.014)*size*sg,b0=.12+r()*.2,l=len*(.6+r()*.45),th=(.008+r()*.009)*size,sw=wave(r,4);
+      stroke(r,place(b0),l,way,wi,t=>th*Math.min(1,t*9)*(1-t*.55),t=>th*Math.min(1,t*9)*(1-t*.55),t=>.3+t*.62,t=>off*(1+sw(t*.8)*.5));
+    }
+    chars.forEach((c,i)=>{
+      if('aeiou'.includes(c))return;
+      const t=slot(i),a=place(t);
+      if(/[0-9]/.test(c)){for(let k=0;k<=+c;k++)speck(r,a,up(t)+.018+k*.0095,.0042*size,wi);return}
+      let k='bcdfghjklmnpqrstvwxyz'.indexOf(c);if(k<0)k=hash(c)%21;
+      const s=k%3===0?-1:1,step=Math.floor(k/3); // side and lean + seven lengths = 21 marks
+      arm(r,a,s>0?up(t)*.82:-dn(t)*.82,s,(.034+step*.0165)*size*(s<0?.95:1),(.0088+step*.0008)*size*(.6+r()*.62),s<0?0:(k%3===1?-.5:.5),wi,s<0&&step>2?.8:r()<.3?.45:0);
+    });
+    for(let i=0,n=chars.length*2+6;i<n;i++){ // stubby spatter that sticks to the edge
+      const t=.03+r()*.6,s=r()<.68?1:-1;
+      arm(r,place(t),s>0?up(t)*.88:-dn(t)*.88,s,(.012+r()*r()*.036)*(.5+size*.5),(.0017+r()*r()*.0052)*(.5+size*.5),(r()-.5)*1.3,wi);
+    }
+    for(let i=0;i<chars.length;i++){const t=r()*.8,s=r()<.75?1:-1;speck(r,place(t),s>0?up(t)+.012+r()*.05*size:-dn(t)-.012-r()*.04*size,.0008+r()**3*.0055,wi)}
+    return[a0,at];
+  });
+  // The ring underneath: a thin, uneven pull that leaves a gap where it began.
+  const open=.1+rand()*.14,fat=wave(rand,17),fine=wave(rand,60),wet=wave(rand,11),thin=.0068*(.6+size*.4);
+  const w=t=>thin*(1+fat(t)*.42+fine(t)*.2)*Math.min(1,Math.min(t,1-t)*9+.12);
+  stroke(rand,START+open,TAU-open*2,1,-1,w,w,t=>clamp(.12+wet(t)*.34+Math.max(0,.05-Math.min(t,1-t))*11,0,.95));
+  stroke(rand,START+open*1.8,TAU-open*4,1,-1,t=>w(t)*.7,t=>w(t)*.7,t=>clamp(.62+wet(t+.4)*.34,.2,1),t=>thin*1.5*fat(t*.6+.3));
+  return{words,strokes,drops,arcs,START,rad,when};
+}
+
+// ---- Hidden message: the exact text, carried inside saved images ----
+const ABC="abcdefghijklmnopqrstuvwxyz 0123456789.,?!'\"-:;()&/@#",MORE='\n’“”—…',SHIFT=52,CAPS=53,WINDOW=61,ANY=62,END=63;
+// Message sizes: two factors giving the bit count, then error-correction bytes.
+const TIERS=[[168,1,6],[200,2,14],[264,3,24],[400,3,26]];
+
+function toBytes(text){
+  const b=[],put=(v,n)=>{while(n--)b.push(v>>n&1)};let caps=false,win=-1;
+  const cs=[...text],code=c=>{const i=ABC.indexOf(c);if(i>=0)return i;const j=MORE.indexOf(c);return j<0?-1:54+j};
+  const up=c=>c!==undefined&&c!==c.toLowerCase()&&/^[A-Z]$/.test(c);
+  cs.forEach((c,i)=>{
+    const cp=c.codePointAt(0);
+    if(win>=0){
+      if(cp>>7===win&&win>0)return put(cp&127,8);
+      if(cp>=32&&cp<127)return put(cp+96,8);
+      put(255,8);win=-1;
+    }
+    if(/^[A-Za-z]$/.test(c)){
+      if(up(c)!==caps){if(up(cs[i+1])===up(c)&&/^[A-Za-z]$/.test(cs[i+1]||'')){put(CAPS,6);caps=!caps}else put(SHIFT,6)}
+      return put(ABC.indexOf(c.toLowerCase()),6);
+    }
+    const k=code(c);if(k>=0)return put(k,6);
+    if(cs[i+1]&&cs[i+1].codePointAt(0)>>7===cp>>7){put(WINDOW,6);put(cp>>7,14);win=cp>>7;return put(cp&127,8)}
+    put(ANY,6);put(cp,21);
+  });
+  if(win>=0)put(255,8);put(END,6);while(b.length%8)b.push(0);
+  return b.reduce((a,v,i)=>{a[i>>3]=(a[i>>3]||0)<<1|v;return a},[]);
+}
+function fromBytes(bytes){
+  let p=0,out='',caps=false,shift=false,win=-1;const n=bytes.length*8,get=k=>{let v=0;while(k--){if(p>=n)throw 0;v=v<<1|(bytes[p>>3]>>(7-p%8)&1);p++}return v};
+  for(;;){
+    if(win>=0){const v=get(8);if(v===255)win=-1;else out+=String.fromCodePoint(v<128?win*128+v:v-96);continue}
+    const v=get(6);
+    if(v===END)return out;
+    if(v===SHIFT)shift=true;else if(v===CAPS)caps=!caps;else if(v===WINDOW)win=get(14);else if(v===ANY)out+=String.fromCodePoint(get(21));
+    else if(v<26){out+=caps!==shift?ABC[v].toUpperCase():ABC[v];shift=false}
+    else out+=v<ABC.length?ABC[v]:[...MORE][v-54]||'';
+  }
+}
+// Reed-Solomon over GF(256): repairs damaged bits.
+const EXP=new Uint8Array(512),LOG=new Uint8Array(256);{let x=1;for(let i=0;i<255;i++){EXP[i]=EXP[i+255]=x;LOG[x]=i;x<<=1;if(x&256)x^=285}}
+const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0,inv=a=>EXP[255-LOG[a]];
+function protect(data,np){
+  let g=[1];for(let i=0;i<np;i++){const n=Array(g.length+1).fill(0);g.forEach((c,j)=>{n[j]^=c;n[j+1]^=mul(c,EXP[i])});g=n}
+  const r=[...data,...Array(np).fill(0)];
+  for(let i=0;i<data.length;i++){const f=r[i];if(f)for(let j=1;j<g.length;j++)r[i+j]^=mul(g[j],f)}
+  return[...data,...r.slice(data.length)];
+}
+function repair(c,np){
+  c=[...c];const n=c.length,syn=Array.from({length:np},(_,i)=>c.reduce((s,v)=>mul(s,EXP[i])^v,0));
+  if(!syn.some(v=>v))return c.slice(0,n-np);
+  let sig=[1],old=[1],L=0,m=1,b=1; // Berlekamp-Massey, lowest power first
+  for(let i=0;i<np;i++){
+    let d=syn[i];for(let j=1;j<=L;j++)d^=mul(sig[j]||0,syn[i-j]);
+    if(!d){m++;continue}
+    const t=[...sig],f=mul(d,inv(b));old.forEach((v,j)=>{sig[j+m]=(sig[j+m]||0)^mul(f,v)});for(let j=0;j<sig.length;j++)sig[j]=sig[j]||0;
+    if(2*L<=i){L=i+1-L;old=t;b=d;m=1}else m++;
+  }
+  if(L>np/2)return null;
+  const omega=Array.from({length:np},(_,i)=>{let s=0;for(let j=0;j<=i&&j<sig.length;j++)s^=mul(sig[j],syn[i-j]);return s});
+  const at=(p,x)=>p.reduceRight((s,v)=>mul(s,x)^v,0);let found=0;
+  for(let k=0;k<n;k++){
+    const xi=EXP[(255-k)%255];if(at(sig,xi))continue;
+    let ds=0;for(let j=1;j<sig.length;j+=2)ds^=mul(sig[j],EXP[LOG[xi]*(j-1)%255]);
+    if(!ds)return null;
+    c[n-1-k]^=mul(EXP[k],mul(at(omega,xi),inv(ds)));found++;
+  }
+  return found===L?c.slice(0,n-np):null;
+}
+const crc=b=>{let c=0xffff;for(const v of b){c^=v<<8;for(let i=0;i<8;i++)c=c&0x8000?(c<<1^0x1021)&0xffff:c<<1&0xffff}return c};
+const MASK=(()=>{const r=rng(2016);return Array.from({length:200},()=>r()*256|0)})();
+const sizeOf=([cols,pairs,np])=>{const total=cols*pairs>>3;return{total,room:total-np-2}};
+
+// Exact text -> {tier, bits}, or null when it does not fit.
+function encode(text){
+  text=text.normalize('NFC').trim();if(!text)return null;
+  const body=toBytes(text),tier=TIERS.findIndex(t=>sizeOf(t).room>=body.length);if(tier<0)return null;
+  const T=TIERS[tier],{total,room}=sizeOf(T);while(body.length<room)body.push(0);
+  const h=crc(body),bytes=protect([h>>8,h&255,...body],T[2]).map((v,i)=>v^MASK[i]);
+  return{tier,bits:Array.from({length:total*8},(_,i)=>bytes[i>>3]>>(7-i%8)&1)};
+}
+// The message is spread over the fog as shading too slight to see: each bit makes one
+// of two neighbouring patches a touch lighter, repeated in several places.
+const GRIDN=84,PLAN=(()=>{const r=rng(4242),n=GRIDN*GRIDN/2,o=Array.from({length:n},(_,i)=>i);for(let i=n-1;i>0;i--){const j=r()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}return o.map(i=>[i,r()<.5?-1:1])})();
+const shade=code=>{const f=new Int8Array(GRIDN*GRIDN);if(code)PLAN.forEach(([c,s],i)=>{const v=code.bits[i%code.bits.length]?s:-s;f[c*2]=v;f[c*2+1]=-v});return f};
+// Finished picture as RGBA: fog with its hidden shading, ink on top.
+function picture(g,S,clear){
+  const m=render(g,S),d=new Uint8ClampedArray(S*S*4),f=shade(g.code),win=Float32Array.from({length:S},(_,i)=>Math.sin(Math.PI*((i+.5)/S*GRIDN%1))),INK=[12,14,14];
+  const A=[251,250,245],B=[232,231,224],C=[185,186,178];
+  for(let y=0,p=0;y<S;y++)for(let x=0;x<S;x++,p++){
+    const a=m.A[p]/255,i=p*4;
+    if(clear){d[i]=12;d[i+1]=d[i+2]=14;d[i+3]=m.A[p];continue}
+    const t=Math.hypot(x/S-.5,y/S-.5)/.72,e=f[(y*GRIDN/S|0)*GRIDN+(x*GRIDN/S|0)]*win[x]*win[y]*2+Math.random()-.5;
+    for(let k=0;k<3;k++){const v=(t<.6?A[k]+(B[k]-A[k])*t/.6:B[k]+(C[k]-B[k])*(t-.6)/.4)-3+e;d[i+k]=v*(1-a)+INK[k]*a}
+    d[i+3]=255;
+  }
+  return d;
+}
+// Grey pixels of a whole saved picture -> text, or null.
+function readFog(G,w,h){
+  if(Math.abs(w/h-1)>.02||w<300)return null;
+  const N=GRIDN,V=new Float32Array(N*N),K=new Float32Array(N*N);
+  for(let y=0;y<h;y++){const v=(y+.5)/h*N,cy=v|0,wy=Math.sin(Math.PI*(v%1));for(let x=0;x<w;x++){
+    const p=y*w+x;if(G[p]<150||x>2&&G[p-3]<150||x<w-3&&G[p+3]<150||y>2&&G[p-3*w]<150||y<h-3&&G[p+3*w]<150)continue;
+    const u=(x+.5)/w*N,c=cy*N+(u|0),q=wy*Math.sin(Math.PI*(u%1));V[c]+=G[p]*q;K[c]+=q;
+  }}
+  const full=w*h/(N*N)*.405;for(let c=0;c<N*N;c++){if(K[c])V[c]/=K[c];K[c]/=full}
+  const flat=c=>{ // take away the slow fall-off of the fog
+    const x=c%N,y=c/N|0;let s=0,n=0;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=N||Y>=N||K[Y*N+X]<.3)continue;s+=V[Y*N+X];n++}return V[c]-s/n};
+  const soft=PLAN.map(([c,s])=>{const a=c*2,b=a+1;return K[a]<.3||K[b]<.3?0:s*clamp(flat(a)-flat(b),-6,6)*Math.min(K[a],K[b])});
+  for(const T of TIERS){
+    const {total}=sizeOf(T),sum=new Float32Array(total*8);soft.forEach((v,i)=>{sum[i%sum.length]+=v});
+    const bytes=MASK.slice(0,total).map((m,i)=>{let b=0;for(let k=0;k<8;k++)b=b<<1|(sum[i*8+k]>0?1:0);return b^m}),d=repair(bytes,T[2]);
+    if(d&&(d[0]<<8|d[1])===crc(d.slice(2)))try{return fromBytes(d.slice(2))}catch{}
+  }
+  return null;
+}
+// The same message as a text note inside the PNG file, for see-through saves.
+const NOTE='tEXtLogogram\0';
+function addNote(png,text){
+  const body=[...NOTE].map(c=>c.charCodeAt(0)).concat([...new TextEncoder().encode(encodeURIComponent(text))]);let c=-1;
+  for(const b of body){c^=b;for(let k=0;k<8;k++)c=c&1?c>>>1^0xEDB88320:c>>>1}
+  const n=body.length-4,be=v=>[v>>>24,v>>>16&255,v>>>8&255,v&255],chunk=[...be(n),...body,...be(~c>>>0)],out=new Uint8Array(png.length+chunk.length);
+  out.set(png.subarray(0,33));out.set(chunk,33);out.set(png.subarray(33),33+chunk.length);return out;
+}
+function readNote(b){
+  if(b[0]!==137||b[1]!==80)return null;
+  for(let p=8;p+12<b.length;){const n=(b[p]<<24|b[p+1]<<16|b[p+2]<<8|b[p+3])>>>0,s=String.fromCharCode(...b.subarray(p+4,p+4+Math.min(n+4,2000)));if(s.startsWith(NOTE))try{return decodeURIComponent(s.slice(NOTE.length))}catch{return null}p+=n+12}
+  return null;
+}
+// ---- end of hidden message ----
+
+// Text -> plan plus its hidden message.
+const compose=t=>({...build(t),code:encode(t)});
+
+// Plan -> pixels: ink amount, moment written and word for each pixel of an S x S square.
+function render(g,S){
+  const n=S*S,A=new Uint8ClampedArray(n),T=new Uint8Array(n),W=new Uint8Array(n).fill(255);
+  if(!g.words.length)return{S,A,T,W};
+  const wet=new Float32Array(n),aa=1/S,owner=a=>{const d=mod(a-g.START);let i=0;while(i<g.arcs.length-1&&d>=g.arcs[i][1]-g.START)i++;return i};
+  for(const k of g.strokes){k.max=Math.max(...k.up.map((v,i)=>v+k.lift[i]))+.006;k.min=Math.max(...k.dn.map((v,i)=>v-k.lift[i]))+.006}
+  for(let y=0,p=0;y<S;y++)for(let x=0;x<S;x++,p++){
+    const X=(x+.5)/S-.5,Y=(y+.5)/S-.5,q=Math.sqrt(X*X+Y*Y);if(q<.14||q>.46)continue;
+    const a=Math.atan2(Y,X),off=q-g.rad(a);let best=0,who=-1,rag=-1,grain=0;
+    for(const k of g.strokes){
+      if(off>k.max||-off>k.min)continue;
+      const d=mod(k.way*(a-k.a0));if(d>k.len)continue;
+      const t=d/k.len,i=t*512|0,o=off-k.lift[i];let s=Math.min(k.up[i]-o,o+k.dn[i]);if(s<-.006)continue;
+      if(rag<0){rag=noise(X*150+90,Y*150+90)*.6+noise(X*420+90,Y*420+90)*.4;grain=noise(X*640+300,Y*640+300)}
+      s+=(rag-.5)*.0085+(k.big?(noise(X*52+20,Y*52+20)-.5)*.017*k.big:0);if(s<=-aa)continue;
+      // Scuffs: patches inside a mass where the brush skipped and the paper shows.
+      let dry=k.dry[i];if(k.big&&t>.1)dry=Math.min(1,dry+Math.max(0,noise(d*2.3+k.s,o*30/k.big+k.s)-.66)*3);let v=clamp(s/aa*.5+.5,0,1);
+      if(dry>.02){
+        // Bristles: noise that is long along the stroke and narrow across it.
+        const b=noise(o*230+k.s,d*3.1+k.s)*.5+noise(o*620+k.s,d*8+k.s)*.3+grain*.2;
+        const need=.16+dry*.62+(s<.007?(1-s/.007)*dry*.16:0);
+        v*=clamp((b-need)*9+.5,0,1);
+      }
+      if(dry<.1&&v>.5)wet[p]=1;
+      if(v>best){best=v;who=k.w}
+    }
+    if(best>0){A[p]=best*255;W[p]=who<0?owner(a):who;T[p]=clamp(g.when(a)+Math.abs(off)*1.1,0,1)*255}
+  }
+  // Drops go down wet, with a small margin so the melted joins know their word and time.
+  for(const [cx,cy,r,t,w] of g.drops){
+    const m=r+.006,x0=Math.max(0,Math.floor((cx-m)*S)),x1=Math.min(S-1,Math.ceil((cx+m)*S)),y0=Math.max(0,Math.floor((cy-m)*S)),y1=Math.min(S-1,Math.ceil((cy+m)*S)),tt=clamp(t,0,1)*255;
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+      const d=Math.hypot((x+.5)/S-cx,(y+.5)/S-cy),p=y*S+x;if(d>m)continue;
+      const v=clamp((r-d)*S+.5,0,1);if(v>wet[p])wet[p]=v;
+      if(W[p]===255){W[p]=w;T[p]=tt}
+    }
+  }
+  // Surface tension: blur the wet ink, then cut it hard again. Corners fill in and tips round off.
+  const keep=wet.slice(),rad=Math.max(1,Math.round(S*.0018)),tmp=new Float32Array(n);
+  const pass=(src,dst,step,line)=>{for(let l=0;l<S;l++){let s=0,b=l*line;for(let i=-rad;i<S;i++){if(i+rad<S)s+=src[b+(i+rad)*step];if(i-rad-1>=0)s-=src[b+(i-rad-1)*step];if(i>=0)dst[b+i*step]=s/(2*rad+1)}}};
+  for(let i=0;i<2;i++){pass(wet,tmp,1,S);pass(tmp,wet,S,1)}
+  const hard=Math.max(1.5,S*.0042);
+  for(let y=0,p=0;y<S;y++)for(let x=0;x<S;x++,p++){
+    if(wet[p]<.12)continue;
+    const e=noise(x/S*210+40,y/S*210+40)-.5;
+    // Fine threads would vanish in the blur, so the original drops always count too.
+    const v=Math.max(clamp((wet[p]-.4+e*.16)*hard+.5,0,1),clamp((keep[p]-.5+e*.5)*3+.5,0,1)*(wet[p]>.2?1:.8))*255;
+    if(v>A[p])A[p]=v;
+    if(v>0&&W[p]===255){const a=Math.atan2(y/S-.5,x/S-.5);W[p]=owner(a);T[p]=clamp(g.when(a)+.1,0,1)*255}
+  }
+  return{S,A,T,W};
+}
+// Lay the pixels down as they stand at one moment. lim 0..1, soft edge while the ink is still arriving.
+function paint(c,m,lim=2,pick=-1){
+  const im=m.im||(m.im=c.createImageData(m.S,m.S)),d=im.data,L=lim*255;
+  for(let p=0,i=0;p<m.A.length;p++,i+=4){
+    let a=m.A[p];
+    if(a&&lim<=1.2){const f=(L-m.T[p])/16;a=f<=0?0:f<1?a*f:a}
+    const on=pick>=0&&m.W[p]===pick;
+    if(pick>=0&&!on)a*=.2;
+    d[i]=on?201:12;d[i+1]=on?63:14;d[i+2]=on?8:14;d[i+3]=a;
+  }
+  c.putImageData(im,0,0);
+}
+
+const S=1200;cv.width=cv.height=S;
+let now=build(''),ink=render(now,S),pick=-1,raf=0,timer=0;
+function play(){
+  cancelAnimationFrame(raf);
+  if(still.matches||pick>=0)return paint(cx,ink,2,pick);
+  let t0=0;
+  const step=t=>{
+    t0=t0||t;const u=Math.min(1,(t-t0)/2400),e=u*u*(3-2*u);
+    paint(cx,ink,u<1?e*1.08:2);
+    if(u<1)raf=requestAnimationFrame(step);
+  };
+  raf=requestAnimationFrame(step);
+}
+function marks(){
+  $('words').replaceChildren(...now.words.map((w,i)=>{
+    const b=document.createElement('button');b.textContent=w;b.setAttribute('aria-pressed',i===pick);
+    b.onclick=()=>{pick=pick===i?-1:i;cancelAnimationFrame(raf);paint(cx,ink,2,pick);[...$('words').children].forEach((e,j)=>e.setAttribute('aria-pressed',j===pick))};
+    return b}));
+}
+function update(){
+  now=compose(ta.value);ink=render(now,S);pick=-1;marks();play();
+  const none=!now.words.length;
+  $('save').disabled=$('replay').disabled=none;$('hint').hidden=none;
+  $('msg').textContent=none?'Type a word and the ink will answer.':now.code?'':'This text is too long to hide in a picture, so this symbol may not be readable later.';
+  cv.setAttribute('aria-label',none?'Empty screen':'Circular ink logogram for: '+ta.value);
+}
+const count=()=>$('count').textContent=ta.value.length+' / 120';
+const keep=()=>{try{localStorage.setItem('heptapod-text',ta.value)}catch{}};
+ta.addEventListener('input',()=>{count();keep();window.claude?.hot?.snapshot(()=>({text:ta.value}));clearTimeout(timer);timer=setTimeout(update,350)});
+$('replay').onclick=()=>{pick=-1;marks();play()};
+$('clear').onclick=()=>{clearTimeout(timer);ta.value='';count();keep();update();ta.focus()};
+
+LINES.forEach(l=>{
+  const b=document.createElement('button'),c=document.createElement('canvas'),s=document.createElement('span');
+  c.width=c.height=560;paint(c.getContext('2d'),render(build(l),560));s.textContent=l;b.append(c,s);
+  b.onclick=()=>{clearTimeout(timer);ta.value=l;count();keep();update();scrollTo({top:0,behavior:still.matches?'auto':'smooth'})};
+  $('set').append(b);
+});
+
+// Reading an image back into words.
+let turn=0,said='';
+async function read(file){
+  const my=++turn,show=(t,no)=>{$('found').hidden=false;$('said').textContent=t;$('said').className=no?'no':'';$('lead').hidden=$('again').hidden=!!no};
+  show('Reading the ink…',true);
+  let text=null,bad=false;
+  try{
+    text=readNote(new Uint8Array(await file.arrayBuffer()));
+    const url=URL.createObjectURL(file),im=new Image();
+    try{im.src=url;await im.decode()}finally{URL.revokeObjectURL(url)}
+    const big=Math.max(im.naturalWidth,im.naturalHeight);
+    if(text==null){
+      const k=Math.min(1,2400/big),w=Math.max(1,Math.round(im.naturalWidth*k)),h=Math.max(1,Math.round(im.naturalHeight*k));
+      const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});
+      x.fillStyle='#fff';x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';x.drawImage(im,0,0,w,h);
+      const d=x.getImageData(0,0,w,h).data,G=new Uint8Array(w*h);for(let p=0,i=0;p<G.length;p++,i+=4)G[p]=d[i]*.3+d[i+1]*.59+d[i+2]*.11;
+      text=readFog(G,w,h);
+    }
+  }catch{bad=true}
+  if(my!==turn)return;
+  if(text!=null){said=text;show(text)}
+  else show(bad?'That file could not be opened as an image. Try a PNG or JPG.':'No message found. It only reads whole pictures saved from this tool. Screenshots, cropped copies, film logograms and older saves cannot be read.',true);
+}
+$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)read(f)};
+addEventListener('paste',e=>{const f=[...e.clipboardData?.files||[]].find(f=>f.type.startsWith('image/'));if(f){e.preventDefault();read(f);$('read').scrollIntoView({block:'center'})}});
+addEventListener('dragover',e=>{e.preventDefault();$('read').classList.add('over')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)$('read').classList.remove('over')});
+addEventListener('drop',e=>{$('read').classList.remove('over');const f=e.dataTransfer?.files[0];if(f){e.preventDefault();read(f)}});
+$('again').onclick=()=>{clearTimeout(timer);ta.value=[...said].slice(0,120).join('');count();keep();update();scrollTo({top:0,behavior:still.matches?'auto':'smooth'})};
+
+(async()=>{
+  // Inside Claude its own save is needed; on a normal website the browser downloads the file.
+  const direct={save({filename,data}){const a=document.createElement('a'),u=URL.createObjectURL(data);a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}};
+  const d=window.claude?await window.claude.use?.('downloads'):direct;if(!d)return;
+  $('save').hidden=$('cl').hidden=false;
+  $('save').onclick=async()=>{
+    // Flush a pending edit so the file always matches the text box.
+    clearTimeout(timer);now=compose(ta.value);if(!now.words.length)return;
+    const S=2400,c=document.createElement('canvas'),clear=$('clearbg').checked,text=ta.value;c.width=c.height=S;
+    c.getContext('2d').putImageData(new ImageData(picture(now,S,clear),S,S),0,0);
+    const name='heptapod-'+(now.words.join('-').replace(/[^a-z0-9-]/g,'').replace(/-+$/,'').slice(0,40)||'logogram')+'.png';
+    try{const png=await new Promise(r=>c.toBlob(r,'image/png')),data=new Blob([addNote(new Uint8Array(await png.arrayBuffer()),text)],{type:'image/png'});await d.save({filename:name,data});$('msg').textContent=clear?'Logogram saved. To keep it readable, send it as a file, not a photo.':'Logogram saved. Send the whole picture and it can be read back.'}
+    catch{$('msg').textContent='The image was not saved. You can try again.'}
+  };
+})();
+
+function start(d){
+  let t=d?.text;if(t==null)try{t=localStorage.getItem('heptapod-text')}catch{}
+  if(t)ta.value=t.slice(0,120);count();update();
+}
+const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
