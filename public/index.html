@@ -15,12 +15,14 @@
 *{box-sizing:border-box;min-width:0}
 html{background:var(--paper)}
 body{margin:0;color:var(--ink);font:17px/1.5 Jost,"Century Gothic",Futura,sans-serif;overflow-x:clip}
-body::before{content:"";position:fixed;inset:0 0 auto;height:100vh;height:100lvh;z-index:-1;background:#dfe7e8 url(bg-wide.jpg) 52% min(0px,calc(76vh - 44.4vw))/cover no-repeat}
-/* The top block ends at her feet, so the panel begins on the water. */
-#top{display:flex;flex-direction:column;min-height:min(76vh,max(44.4vw,71vh))}
+/* 78.5% down every picture is where she stands, so that point stays at 78.5% of the window. */
+body::before{content:"";position:fixed;inset:0 0 auto;height:100vh;height:100lvh;z-index:-1;background:#dfe7e8 url(bg-wide.jpg) 50% 78.5%/cover no-repeat}
+/* The symbol fills the sky and stops above her head; the panel begins at her feet. */
+#top{position:relative;display:flex;flex-direction:column;min-height:79vh;padding-bottom:26vh}
 #hero{display:flex;flex-direction:column;min-height:100vh}#write{flex:1}
-@media(max-aspect-ratio:3/2){body::before{background-image:url(bg-tall.jpg);background-position:52% 0}#top{min-height:76vh}}
-@media(max-aspect-ratio:3/5){body::before{background-image:url(bg-phone.jpg);background-position:50% 0}}
+@media(min-aspect-ratio:3/2){#top header{position:absolute;inset:0 auto auto 0;width:calc(50vw - 27vh);margin:0;padding-left:max(4vw,min(9vw,calc(54vw - 620px)))}}
+@media(max-aspect-ratio:3/2){body::before{background-image:url(bg-tall.jpg)}#top{padding-bottom:20vh}}
+@media(max-aspect-ratio:3/5){body::before{background-image:url(bg-phone.jpg)}}
 h1,h2,p{margin:0}
 h1,h2{font-weight:400;line-height:1.05;text-wrap:balance}
 h1{font-size:22px;font-weight:500}
@@ -30,8 +32,8 @@ figcaption{margin-top:10px;color:var(--dim)}
 h2{font-size:clamp(28px,3.4vw,40px)}
 .in{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
 header{padding-block:22px 18px}
-#screen{position:relative;flex:1;min-height:300px}
-#ink{position:absolute;left:50%;top:50%;height:100%;max-width:100vw;object-fit:contain;transform:translate(-50%,-50%)}
+#screen{position:relative;flex:1;min-height:170px}
+#ink{position:absolute;left:50%;top:50%;height:108%;max-width:100vw;object-fit:contain;transform:translate(-50%,-50%)}
 #write{padding-block:18px 24px;color:#f2f4f3;background:linear-gradient(#0b101100,#0b1011d0 36px)}
 #write #hint,#write #msg,#write #count{color:#d3dad9}
 label{display:block;margin-bottom:8px}
@@ -72,6 +74,11 @@ dt{font-weight:500;font-size:20px}dd{margin:4px 0 0;color:var(--dim)}
 a{color:var(--ink)}
 #how p{max-width:66ch;color:var(--dim)}
 @media(max-width:640px){#set{grid-template-columns:repeat(2,minmax(0,1fr))}#how dl{grid-template-columns:minmax(0,1fr)}#read .in{grid-template-columns:minmax(0,1fr)}}
+footer{background:#0b1011;color:#f2f4f3;padding-block:14px}
+footer .in{display:flex;align-items:center;justify-content:space-between;gap:16px}
+footer a{display:grid;place-items:center;width:44px;height:44px;margin-right:-11px;color:inherit;border-radius:4px}
+footer a:hover{color:var(--suit)}footer a:focus-visible{outline-color:var(--suit)}
+@media(max-height:740px){header{padding-block:14px 6px}figure{margin:8px 0 0}blockquote{font-size:21px}figcaption{margin-top:4px}}
 </style>
 </head>
 <body>
@@ -118,6 +125,7 @@ a{color:var(--ink)}
 <p style="margin-top:14px">Inspired by the <a href="https://github.com/WolframResearch/Arrival-Movie-Live-Coding">film logograms shared by Wolfram Research</a> and Matheus Cavini’s <a href="https://github.com/MatheusCavini/Heptapod-B_Generator_Text2Logogram">machine-learning logogram generator</a>. The symbols you make here are drawn from scratch.</p>
 </div></section>
 </main>
+<footer><div class="in"><span>Built by Abhinav <span aria-hidden="true">⬡</span></span><a href="https://x.com/oggyandfrnds" target="_blank" rel="noopener" aria-label="Abhinav on X, @oggyandfrnds"><svg viewBox="0 0 1200 1227" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M714.163 519.284L1160.89 0H1055.03L667.137 450.887L357.328 0H0L468.492 681.821L0 1226.37H105.866L515.491 750.218L842.672 1226.37H1200L714.137 519.284H714.163ZM569.165 687.828L521.697 619.934L144.011 79.6944H306.615L611.412 515.685L658.88 583.579L1055.08 1150.3H892.476L569.165 687.854V687.828Z"/></svg></a></div></footer>
 <script>
 {
 const $=i=>document.getElementById(i),TAU=Math.PI*2;
