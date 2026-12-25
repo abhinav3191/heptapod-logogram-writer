@@ -33,7 +33,7 @@ h2{font-size:clamp(28px,3.4vw,40px)}
 .in{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
 header{padding-block:22px 18px}
 #screen{position:relative;flex:1;min-height:170px}
-#ink{position:absolute;left:50%;top:50%;height:108%;max-width:100vw;object-fit:contain;transform:translate(-50%,-50%)}
+#ink{position:absolute;left:50%;top:48%;height:104%;max-width:100vw;object-fit:contain;transform:translate(-50%,-50%)}
 #write{padding-block:18px 24px;color:#f2f4f3;background:linear-gradient(#0b101100,#0b1011d0 36px)}
 #write #hint,#write #msg,#write #count{color:#d3dad9}
 label{display:block;margin-bottom:8px}
@@ -116,7 +116,7 @@ footer a:hover{color:var(--suit)}footer a:focus-visible{outline-color:var(--suit
 <div><dt>A sentence is one ring</dt><dd>Both ends are written at once and meet on the far side. The small gap is where they began.</dd></div>
 <div><dt>A word is a mass of ink</dt><dd>Words run clockwise from the gap, longer ones wider. Little words such as “is” and “the” leave only a spur.</dd></div>
 <div><dt>Vowels swell</dt><dd>Each vowel thickens the mass where it falls, from slightly for A to heavily for U.</dd></div>
-<div><dt>Consonants splash</dt><dd>Each throws an arm of ink with its own length and lean, some outward and some into the ring.</dd></div>
+<div><dt>Consonants splash</dt><dd>Each throws an arm of ink with its own length and lean, some outward and some into the ring. A word on its own also leaves a small knot across the ring.</dd></div>
 <div><dt>Questions break away</dt><dd>A question mark is a drop hanging off the ring by a thread. An exclamation mark bursts outward.</dd></div>
 <div><dt>Same words, same symbol</dt><dd>Capitals and commas are ignored. Any other change to the text changes the ink.</dd></div>
 </dl>
@@ -152,7 +152,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v,mod=a=>((a%TAU)+TAU)%TAU;
 // Text -> a plan: brush strokes along the ring plus drops [x, y, radius, time, word], in a unit square.
 function build(text){
   const words=parse(text);if(!words.length)return{words};
-  const rand=rng(hash(words.join(' '))),R=.3,START=rand()*TAU,round=wave(rand,5),strokes=[],drops=[];
+  const rand=rng(hash(words.join(' '))),R=.272,START=rand()*TAU,round=wave(rand,5),strokes=[],drops=[];
   const rad=a=>R+round((a-START)/TAU)*.006;
   const when=a=>{const d=mod(a-START);return Math.min(d,TAU-d)/Math.PI*.8};
   const small=w=>SMALL.has(w),span=w=>small(w)?1.4:w==='?'||w==='!'?3:Math.min(9,[...w].length)+3;
@@ -164,18 +164,23 @@ function build(text){
   function stroke(r,a0,len,way,w,up,dn,dry,lift=()=>0){
     strokes.push({a0,len,way,w,big:0,up:table(up),dn:table(dn),dry:table(dry),lift:table(lift),s:r()*200});
   }
-  // A thrown arm of ink. hook bends it round into an S.
-  function arm(r,a,o,dir,len,wid,lean,w,hook=0){
-    const q=rad(a)+o;let x=.5+Math.cos(a)*q,y=.5+Math.sin(a)*q;
-    if(dir>0)len=Math.min(len,Math.max(.012,.484-q));
-    const h=a+(dir<0?Math.PI:0)+lean,n=Math.max(6,Math.round(len/.0018)),kink=wave(r,6),rough=wave(r,9),bend=(r()-.5)*1.1,tip=wid*(.62+r()*.4),t0=when(a);
+  // A thread of ink: a wedge where it leaves the mass, hair-thin after that, a small bead at the end.
+  function thread(r,x,y,h,len,fine,root,t0,w,hook,fork){
+    const n=Math.max(6,Math.round(len/.0014)),kink=wave(r,7),jolt=wave(r,Math.max(4,Math.round(len/.011))),rough=wave(r,Math.max(5,Math.round(len/.008)));
+    const bend=(r()-.5)*.7,bead=fine*(1.35+r()*.75),neckAt=fine*(1.6+r()*1.2)/len,at=fork?.3+r()*.35:2,side=r()<.5?-1:1;let split=false;
     for(let i=0;i<=n;i++){
-      const t=i/n,g=h+bend*t+kink(t*.85)*.45+hook*Math.sin(t*5.2);
+      const t=i/n,d=t*len,g=h+bend*t+kink(t*.85)*.28+jolt(t*.95)*.34*Math.min(1,t*4)+hook*Math.sin(t*4.4);
       x+=Math.cos(g)*len/n;y+=Math.sin(g)*len/n;
-      const neck=wid*(.42+1.25*(1-t)**4)*(1+rough(t*.9)*.34),end=tip*Math.exp(-(((t-.95)/(.007/len+.03))**2));
-      drop(x,y,Math.max(.0016,neck,end),t0+.03+t*.15,w);
+      const body=fine*(1-.28*t)*(1+rough(t*.95)*.34)+root*Math.exp(-d/(.006+root*.75)),end=bead*Math.exp(-(((t-1+neckAt*.4)/(neckAt+.012))**2));
+      drop(x,y,Math.max(.0013,body,end),t0+.03+t*.15,w);
+      if(t>at&&!split){split=true;thread(r,x,y,g+side*(.5+r()*.5),len*(.28+r()*.25),fine*.8,fine*.7,t0+t*.12,w,0,false)}
     }
-    if(r()<.3){const g=h+bend,d=.012+r()*.016;drop(x+Math.cos(g)*d,y+Math.sin(g)*d,tip*(.3+r()*.4),t0+.19,w)}
+    if(r()<.28){const g=h+bend,d=.01+r()*.018;drop(x+Math.cos(g)*d,y+Math.sin(g)*d,bead*(.35+r()*.5),t0+.19,w)}
+  }
+  // An arm thrown off the ring. dir picks outward or inward; hook bends it into an S.
+  function arm(r,a,o,dir,len,wid,lean,w,hook=0){
+    const q=rad(a)+o;if(dir>0)len=Math.min(len,Math.max(.012,(.488-q)/Math.max(.72,Math.cos(lean))));
+    thread(r,.5+Math.cos(a)*q,.5+Math.sin(a)*q,a+(dir<0?Math.PI:0)+lean,len,clamp(wid*.36,.0014,.0036),wid*.85,when(a),w,hook,len>.05&&r()<.34);
   }
   function speck(r,a,o,m,w){const q=rad(a)+o;drop(.5+Math.cos(a)*q,.5+Math.sin(a)*q,m,when(a)+.17,w)}
 
@@ -206,7 +211,7 @@ function build(text){
     const slot=i=>{const p=(i+.6)/(chars.length+.2);return .05+(way>0?p:1-p)*.5};
     const bumps=chars.flatMap((c,i)=>{const v='aeiou'.indexOf(c);return v<0?[]:[[slot(i),(.007+v*.0055)*size]]});
     const o1=wave(r,8),o2=wave(r,24),i1=wave(r,8),i2=wave(r,24),d1=wave(r,9),side=.38+r()*.28,high=(.052+r()*.024)*size;
-    const env=t=>Math.min(1,(t/.075)**.55)*(t<.36?1:1-.76*((t-.36)/.64)**.72);
+    const env=t=>Math.min(1,(t/.15)**.8)*(t<.3?1:1-.8*((t-.3)/.7)**.72);
     const vow=t=>bumps.reduce((s,[c,m])=>s+m*Math.exp(-(((t-c)/.085)**2)),0);
     const up=t=>env(t)*(high*side*2*(.62+o1(t*.9)*.3+o2(t*.95)*.11)+vow(t)),dn=t=>env(t)*(high*(1-side)*2*(.62+i1(t*.9)*.3+i2(t*.95)*.11)+vow(t)*.45);
     stroke(r,head,len,way,wi,up,dn,t=>clamp((t-.44)*1.75+(t>.35?d1(t)*.13:0),0,1));
@@ -224,19 +229,25 @@ function build(text){
       if(/[0-9]/.test(c)){for(let k=0;k<=+c;k++)speck(r,a,up(t)+.018+k*.0095,.0042*size,wi);return}
       let k='bcdfghjklmnpqrstvwxyz'.indexOf(c);if(k<0)k=hash(c)%21;
       const s=k%3===0?-1:1,step=Math.floor(k/3); // side and lean + seven lengths = 21 marks
-      arm(r,a,s>0?up(t)*.82:-dn(t)*.82,s,(.034+step*.0165)*size*(s<0?.95:1),(.0088+step*.0008)*size*(.6+r()*.62),s<0?0:(k%3===1?-.5:.5),wi,s<0&&step>2?.8:r()<.3?.45:0);
+      arm(r,a,s>0?up(t)*.82:-dn(t)*.82,s,(.05+step*.021)*Math.sqrt(size)*(s<0?.9:1),(.0088+step*.0008)*size*(.6+r()*.62),s<0?0:(k%3===1?-.5:.5),wi,s<0&&step>2?.8:r()<.3?.45:0);
     });
-    for(let i=0,n=chars.length*2+6;i<n;i++){ // stubby spatter that sticks to the edge
+    for(let i=0,n=chars.length*3+8;i<n;i++){ // stubby spatter that sticks to the edge
       const t=.03+r()*.6,s=r()<.68?1:-1;
-      arm(r,place(t),s>0?up(t)*.88:-dn(t)*.88,s,(.012+r()*r()*.036)*(.5+size*.5),(.0017+r()*r()*.0052)*(.5+size*.5),(r()-.5)*1.3,wi);
+      arm(r,place(t),s>0?up(t)*.88:-dn(t)*.88,s,(.01+r()*r()*.05)*(.5+size*.5),(.003+r()*r()*.006)*(.5+size*.5),(r()-.5)*1.1,wi);
     }
     for(let i=0;i<chars.length;i++){const t=r()*.8,s=r()<.75?1:-1;speck(r,place(t),s>0?up(t)+.012+r()*.05*size:-dn(t)-.012-r()*.04*size,.0008+r()**3*.0055,wi)}
+    if(words.length===1){ // a word alone also throws a small knot of ink across the ring
+      const c=mid-way*Math.min(2.45,wide*.52+.5+r()*.8),l=.34+r()*.26,f=r()<.5?-1:1,hi=.024+r()*.014,lo=.014+r()*.012,e=wave(r,7),m=3+chars.length%4;
+      const hump=t=>Math.min(1,t*5)**.6*(1-t)**.75*(1+e(t*.9)*.35);
+      stroke(r,c-f*l*.35,l,f,wi,t=>hi*hump(t)*1.2,t=>lo*hump(t)*1.2,t=>clamp((t-.55)*1.5,0,.8));strokes.at(-1).big=.7;
+      for(let i=0;i<m+4;i++){const s=r()<.62?1:-1,far=i<m;arm(r,c+f*l*(r()*.6-.3),s>0?hi*.5:-lo*.5,s,far?.035+r()*r()*.11:.008+r()*.018,far?.0055+r()*.004:.003,(r()-.5)*1.2,wi)}
+    }
     return[a0,at];
   });
   // The ring underneath: a thin, uneven pull that leaves a gap where it began.
-  const open=.1+rand()*.14,fat=wave(rand,17),fine=wave(rand,60),wet=wave(rand,11),thin=.0068*(.6+size*.4);
+  const open=.1+rand()*.14,fat=wave(rand,17),fine=wave(rand,60),wet=wave(rand,11),thin=.0075*(.6+size*.4);
   const w=t=>thin*(1+fat(t)*.42+fine(t)*.2)*Math.min(1,Math.min(t,1-t)*9+.12);
-  stroke(rand,START+open,TAU-open*2,1,-1,w,w,t=>clamp(.12+wet(t)*.34+Math.max(0,.05-Math.min(t,1-t))*11,0,.95));
+  stroke(rand,START+open,TAU-open*2,1,-1,w,w,t=>clamp(.04+wet(t)*.3+Math.max(0,.05-Math.min(t,1-t))*11,0,.95));
   stroke(rand,START+open*1.8,TAU-open*4,1,-1,t=>w(t)*.7,t=>w(t)*.7,t=>clamp(.62+wet(t+.4)*.34,.2,1),t=>thin*1.5*fat(t*.6+.3));
   return{words,strokes,drops,arcs,START,rad,when};
 }
@@ -327,12 +338,12 @@ const GRIDN=84,PLAN=(()=>{const r=rng(4242),n=GRIDN*GRIDN/2,o=Array.from({length
 const shade=code=>{const f=new Int8Array(GRIDN*GRIDN);if(code)PLAN.forEach(([c,s],i)=>{const v=code.bits[i%code.bits.length]?s:-s;f[c*2]=v;f[c*2+1]=-v});return f};
 // Finished picture as RGBA: fog with its hidden shading, ink on top.
 function picture(g,S,clear){
-  const m=render(g,S),d=new Uint8ClampedArray(S*S*4),f=shade(g.code),win=Float32Array.from({length:S},(_,i)=>Math.sin(Math.PI*((i+.5)/S*GRIDN%1))),INK=[12,14,14];
+  const m=render(g,S),d=new Uint8ClampedArray(S*S*4),f=shade(g.code),amp=g.code?.tier===3?2.6:2,win=Float32Array.from({length:S},(_,i)=>Math.sin(Math.PI*((i+.5)/S*GRIDN%1))),INK=[12,14,14];
   const A=[251,250,245],B=[232,231,224],C=[185,186,178];
   for(let y=0,p=0;y<S;y++)for(let x=0;x<S;x++,p++){
     const a=m.A[p]/255,i=p*4;
     if(clear){d[i]=12;d[i+1]=d[i+2]=14;d[i+3]=m.A[p];continue}
-    const t=Math.hypot(x/S-.5,y/S-.5)/.72,e=f[(y*GRIDN/S|0)*GRIDN+(x*GRIDN/S|0)]*win[x]*win[y]*2+Math.random()-.5;
+    const t=Math.hypot(x/S-.5,y/S-.5)/.72,e=f[(y*GRIDN/S|0)*GRIDN+(x*GRIDN/S|0)]*win[x]*win[y]*amp+Math.random()-.5;
     for(let k=0;k<3;k++){const v=(t<.6?A[k]+(B[k]-A[k])*t/.6:B[k]+(C[k]-B[k])*(t-.6)/.4)-3+e;d[i+k]=v*(1-a)+INK[k]*a}
     d[i+3]=255;
   }
