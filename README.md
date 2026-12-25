@@ -1,5 +1,7 @@
 # Heptapod logogram writer
 
+**Try it live: [heptapod-logogram-writer.pages.dev](https://heptapod-logogram-writer.pages.dev/)**
+
 A fan-made web tool inspired by the film Arrival (2016). Type a sentence and it becomes an ink logogram. Saved pictures hide the sentence, so friends can read it back on the site.
 
 Everything runs in the visitor's browser. There is no server, build step or API key.
